@@ -1,5 +1,5 @@
 function run() {
-    const recipients = [ { name: "Person3", number: "000000000000"}]
+    const recipients = [ { name: "Person3", number: "+0000000000"}]
     const budget = "20euro"
 
     fetch(".netlify/functions/drawNames",{
