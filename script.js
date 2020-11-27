@@ -28,7 +28,7 @@ function run(event) {
 }
 
 function init() {
-    const names = ["Person1", "Person2", "Person3", "Person4", "Person5", "Person6"]
+    const names = ["Person1"] //, "Person2", "Person3", "Person4", "Person5", "Person6"]
     const namesContainer = document.getElementById("names")
     const nodes = names.reduce((acc, name) => {
         const node = `
