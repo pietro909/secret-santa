@@ -2,6 +2,8 @@
 
 ## Do we need another Secret Santa app?
 
+YES
+
 While organizing a secret santa for my own family, I realized how much friction it is to convince everyone to create an account _somewhere_.
 Then I realized that **everybody have mobile phones**: SMSs are available even to my 82 y.o. grandmother and she knows how to use them.
 
