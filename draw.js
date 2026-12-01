@@ -1,6 +1,7 @@
 const from = "BabboNatale";
 const fs = require("fs");
 const path = require("path");
+const { drawAssignments, buildMessage } = require("./assign");
 
 // Minimal .env loader. Looked up next to this script, not in the current directory.
 // Real environment variables win over the file.
@@ -37,36 +38,6 @@ const PWD = process.env.SMS_PASSWORD;
 const API_URL = "https://http-api.d7networks.com/send";
 // Assignments are appended here on real runs. Keep it out of git (see .gitignore).
 const OUT_FILE = "./out.txt";
-
-// a shameless copy/paste from https://www.npmjs.com/package/shufflr
-function shuffle(list, seed) {
-    var shuffleItem,
-        i = 0,
-        j = 0,
-        shuffledList;
-
-    if (!Array.isArray(list)) {
-        return [];
-    }
-
-    shuffledList = Array.from(list);
-
-    if (shuffledList.length <= 2) {
-        return shuffledList;
-    }
-
-    seed = seed || 10000;
-
-    for (i = 0; i < shuffledList.length - 2; i++) {
-        j = (Math.round(Math.random() * seed) + i) % shuffledList.length;
-
-        shuffleItem = shuffledList[i];
-        shuffledList[i] = shuffledList[j];
-        shuffledList[j] = shuffleItem;
-    }
-
-    return shuffledList;
-}
 
 const USAGE = `Usage: node draw.js <budget> ['<json>'] [--dry-run]
   budget   positive whole number of euros
@@ -105,70 +76,18 @@ if (!Array.isArray(arr)) {
     process.exit(1);
 }
 
-if (arr.length % 2 !== 0) {
-    throw new Error(
-        `Odd number of participants (${arr.length}): they must come in couples.`
-    );
-}
-if (arr.length / 2 < 3) {
-    throw new Error(
-        `At least 3 couples (6 participants) are required, got ${arr.length / 2}.`
-    );
-}
+// Throws if the list is invalid (odd count, fewer than 3 couples, missing fields).
+const assignments = drawAssignments(arr);
 
 if (!dryRun && (!USN || !PWD)) {
     console.error("SMS_NAME and SMS_PASSWORD must be set in the environment or .env file.");
     process.exit(1);
 }
 
-let couples = [];
-for (let i = 0; i < arr.length; i += 2) {
-    couples.push([arr[i], arr[i + 1]]);
-}
-couples = shuffle(couples, Date.now());
-
-const evenIndexArray = [];
-const oddIndexArray = [];
-
-couples.forEach((couple) => {
-    evenIndexArray.push(couple[0]);
-    oddIndexArray.push(couple[1]);
-});
-
-// swap even indexes to improve randomness
-for (let i = 0; i < couples.length; i++) {
-    if (i % 2 === 0) {
-        const temp = evenIndexArray[i];
-        if (!temp) continue;
-        evenIndexArray[i] = oddIndexArray[i];
-        oddIndexArray[i] = temp;
-    }
-}
-
-/**
- * Create random matches between recipients, generating the message for the number.
- *
- * @param {Array<{name: string, number: string}>} recipients
- * @param {number} budget
- * @returns {Array<{message: string, number: string}>}
- */
-function match(recipients, budget) {
-    const result = [];
-    const shuffledArray = shuffle(recipients, Date.now());
-    for (let i = 0; i < shuffledArray.length; i += 1) {
-        const current = shuffledArray[i];
-        const next = shuffledArray[i + 1] || shuffledArray[0];
-
-        const message = `Ciao ${current.name}, devi fare il regalo a ${next.name}. Il budget e' ${budget} euro, buon Natale!`;
-        result.push({ message, number: current.number });
-    }
-    return result;
-}
-
-const matchEven = match(evenIndexArray, amount);
-const matchOdd = match(oddIndexArray, amount);
-
-const recipients = matchEven.concat(matchOdd);
+const recipients = assignments.map(({ giver, receiver }) => ({
+    message: buildMessage(giver, receiver, amount),
+    number: String(giver.number),
+}));
 
 const describe = (element) => `to ${element.number}: ${element.message}`;
 
