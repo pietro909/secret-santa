@@ -41,7 +41,7 @@ if (!amount) {
     console.error("Usage: node split-array.js 50 '[1,2,3,4]'");
     process.exit(1);
 }
-const participants = process.argv[3];
+const participants = process.argv[3] || process.env.SS_RECIPIENTS;
 if (!participants) {
     console.error("Usage: node split-array.js 50 '[1,2,3,4]'");
     process.exit(1);
