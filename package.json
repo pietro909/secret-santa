@@ -17,6 +17,9 @@
         "url": "https://github.com/pietro909/secret-santa/issues"
     },
     "homepage": "https://github.com/pietro909/secret-santa#readme",
+    "engines": {
+        "node": ">=18"
+    },
     "dependencies": {
         "axios": "^0.21.0",
         "request": "^2.88.2"
