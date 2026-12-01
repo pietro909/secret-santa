@@ -1,9 +1,11 @@
 module.exports = {
     "env": {
-        "browser": true,
         "commonjs": true,
         "es2021": true,
         "node": true
+    },
+    "globals": {
+        "fetch": "readonly"
     },
     "extends": "eslint:recommended",
     "parserOptions": {

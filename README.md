@@ -7,24 +7,24 @@ YES
 While organizing a secret santa for my own family, I realized how much friction it is to convince everyone to create an account _somewhere_.
 Then I realized that **everybody have mobile phones**: SMSs are available even to my 82 y.o. grandmother and she knows how to use them.
 
-This app is a stateless _wheel of names_ where people are coupled using a few lines of code stolen from [this NPM package](https://www.npmjs.com/package/shufflr). They get the SMS with their assigned recipient and the budget, as a memo.
+This is a tiny script: it draws who gives to whom and texts each person their recipient and the budget, as a memo. No accounts, no database.
 
-### Running the draw locally
+## Running it
+
+1. get your own account on [D7](https://d7networks.com/)
+2. put `SMS_NAME` and `SMS_PASSWORD` in the environment, or in a `.env` file next to `draw.js`
+3. run it (Node 18+):
 
 ```sh
 node draw.js <budget> '[{"name":"Ann","number":"+39333..."}, {"name":"Bob","number":"+39334..."}, ...]' [--dry-run]
 ```
 
-- Participants are listed in **adjacent couples** (`[A, A's partner, B, B's partner, ...]`), at least 3 couples. Partners never draw each other.
-- The list can also come from `SS_RECIPIENTS`; `SMS_NAME`/`SMS_PASSWORD` can live in a `.env` next to `draw.js`. Needs Node 18+.
+- Participants are listed in **adjacent couples** (`[A, A's partner, B, B's partner, ...]`), at least 3 couples.
+- Nobody draws themselves or their partner, and nobody swaps gifts with someone else. The draw is uniform over all the assignments that satisfy this (`assign.js`).
+- The list can also come from the `SS_RECIPIENTS` variable.
 - `--dry-run` prints every assignment and sends nothing. A real run only prints warnings/errors and appends the assignments to `./out.txt` (git-ignored).
+- `npm test` runs the tests.
 
 ### Disclaimer
 
-This project covers **exactly** my use case. You will have to configure, localize, customize the colors, maybe support a different SMS provider and/or JAM stack platform.
-
-## Running it
-
-1. get your own account on [D7](https://d7networks.com/)
-2. fork and set up the project on Netlify, with the environment variables `SMS_NAME` and `SMS_PASSWORD`
-3. customize it :-)
+This project covers **exactly** my use case. You will have to localize the message in `assign.js` and maybe support a different SMS provider.
