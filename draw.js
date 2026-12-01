@@ -39,16 +39,22 @@ const API_URL = "https://http-api.d7networks.com/send";
 // Assignments are appended here on real runs. Keep it out of git (see .gitignore).
 const OUT_FILE = "./out.txt";
 
-const USAGE = `Usage: node draw.js <budget> ['<json>'] [--dry-run]
+const TEST_PREFIX = "QUESTO E' UN TEST";
+
+const USAGE = `Usage: node draw.js <budget> ['<json>'] [--dry-run] [--test]
   budget   positive whole number of euros
   json     array of {"name", "number"} listed in adjacent couples:
            [A, A's partner, B, B's partner, ...]
            (defaults to the SS_RECIPIENTS variable)
-  --dry-run  print the assignments instead of sending the SMS`;
+  --dry-run  print the assignments instead of sending the SMS
+  --test     send the SMS for real, each prefixed with "${TEST_PREFIX}"`;
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
-const [budgetArg, participantsArg] = args.filter((arg) => arg !== "--dry-run");
+const testMode = args.includes("--test");
+const [budgetArg, participantsArg] = args.filter(
+    (arg) => arg !== "--dry-run" && arg !== "--test"
+);
 
 if (!/^\d+$/.test(budgetArg || "") || parseInt(budgetArg, 10) <= 0) {
     console.error(USAGE);
@@ -85,7 +91,9 @@ if (!dryRun && (!USN || !PWD)) {
 }
 
 const recipients = assignments.map(({ giver, receiver }) => ({
-    message: buildMessage(giver, receiver, amount),
+    message:
+        (testMode ? `${TEST_PREFIX} - ` : "") +
+        buildMessage(giver, receiver, amount),
     number: String(giver.number),
 }));
 
@@ -99,7 +107,7 @@ if (dryRun) {
     const record = (text) =>
         fs.appendFileSync(OUT_FILE, text, { mode: 0o600 });
     record(
-        `# ${new Date().toISOString()}\n` +
+        `# ${new Date().toISOString()}${testMode ? " (TEST)" : ""}\n` +
             recipients.map((element) => `${describe(element)}\n`).join("")
     );
 
