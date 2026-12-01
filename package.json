@@ -4,8 +4,8 @@
     "description": "ehehehehe",
     "main": "index.html",
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
-        "lint": "eslint ./*.js ./my_functions/*.js --fix"
+        "test": "node --test",
+        "lint": "eslint ./*.js ./my_functions/*.js ./test/*.js --fix"
     },
     "repository": {
         "type": "git",
